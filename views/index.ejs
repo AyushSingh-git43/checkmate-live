@@ -1,16 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-       <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || "Checkmate Live" %></title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .board-flipped {
+        @apply rotate-180;
+      }
+      .board-flipped .piece {
+        @apply rotate-180;
+      }
+      .piece-white {
+        color: #ffffff;
+        text-shadow: 0 0 2px #000000, 0 1px 3px rgba(0, 0, 0, 0.85);
+      }
+      .piece-black {
+        @apply text-zinc-900;
+      }
+      .square-selected {
+        @apply ring-4 ring-inset ring-emerald-500;
+      }
+      .square-target::after {
+        content: "";
+        @apply w-[28%] h-[28%] rounded-full bg-zinc-900/40 pointer-events-none;
+      }
+    }
+  </style>
 </head>
-<body>
-    <h1>hello world</h1>
-    <script src="/socket.io/socket.io.js"></script>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col items-center justify-center p-4 gap-4">
+  <header class="w-full max-w-[480px] flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight">Checkmate Live</h1>
+      <p id="role-label" class="text-sm text-zinc-400">Connecting...</p>
+    </div>
+    <button
+      id="reset-btn"
+      type="button"
+      class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-sm font-medium border border-zinc-700 cursor-pointer"
+    >
+      Reset Board
+    </button>
+  </header>
 
-    <script src="/js/chessgame.js"></script>
-    
+  <p id="status-label" class="text-sm font-medium text-amber-300">Waiting for players...</p>
+
+  <div
+    id="board"
+    class="grid grid-cols-8 w-[min(90vw,480px)] aspect-square shadow-2xl rounded overflow-hidden border-2 border-zinc-700"
+  ></div>
+
+  <section class="w-full max-w-[480px] bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+    <div id="chat-messages" class="h-40 overflow-y-auto p-3 flex flex-col gap-2 text-sm"></div>
+    <form id="chat-form" class="flex border-t border-zinc-400">
+      <input
+        id="chat-input"
+        type="text"
+        placeholder="Message opponent..."
+        maxlength="200"
+        autocomplete="off"
+        class="flex-1 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none"
+      />
+      <button
+        type="submit"
+        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-sm font-medium text-white cursor-pointer"
+      >
+        Send
+      </button>
+    </form>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="/js/chessgame.js"></script>
 </body>
 </html>
